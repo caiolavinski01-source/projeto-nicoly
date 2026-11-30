@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Identidade Dra. Nicoly Campos — luxo discreto, tons claros e quentes */
+:root {
+  --ivory: #f8f5f0;
+  --nude: #e9ded1;
+  --sand: #d9c7b5;
+  --gold: #c5a477;
+  /* dourado aprofundado: única variação do dourado usada em texto (contraste AA em fundo claro) */
+  --gold-deep: #8a6a44;
+  --cocoa: #44372f;
+  /* marrom acinzentado do menu: contraste ~7:1 sobre o off-white */
+  --taupe: #5c4b41;
+
+  /* paleta do Hero/cabeçalho — valores do slide 1; o slider do Hero anima a cada troca */
+  --hero-fg: #44372f;
+  --hero-muted: #5c4b41;
+  --hero-accent: #8a6a44;
+  --hero-rule: #a88352;
+  --btn-bg: #44372f;
+  --btn-fg: #f8f5f0;
+  --btn-hover: #8a6a44;
+  --btn2-border: rgba(68, 55, 47, 0.4);
+  --btn2-fg: #44372f;
+  --btn2-hover: rgba(68, 55, 47, 0.08);
+  --header-fg: #5c4b41;
+  --header-active: #44372f;
+  --cta-bg: #44372f;
+  --cta-fg: #f8f5f0;
+  --cta-hover: #8a6a44;
+
+  /* tokens shadcn mapeados para a marca */
+  --radius: 0.25rem;
+  --background: var(--ivory);
+  --foreground: var(--cocoa);
+  --card: var(--ivory);
+  --card-foreground: var(--cocoa);
+  --popover: var(--ivory);
+  --popover-foreground: var(--cocoa);
+  --primary: var(--cocoa);
+  --primary-foreground: var(--ivory);
+  --secondary: var(--nude);
+  --secondary-foreground: var(--cocoa);
+  --muted: var(--nude);
+  --muted-foreground: #6f625a;
+  --accent: var(--nude);
+  --accent-foreground: var(--cocoa);
+  --destructive: #a1453a;
+  --border: color-mix(in oklab, var(--cocoa) 14%, transparent);
+  --input: color-mix(in oklab, var(--cocoa) 20%, transparent);
+  --ring: var(--gold);
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+
+  --color-ivory: var(--ivory);
+  --color-nude: var(--nude);
+  --color-sand: var(--sand);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-cocoa: var(--cocoa);
+  --color-taupe: var(--taupe);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: var(--nude);
+    color: var(--cocoa);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* sublinhado editorial que se desenha da esquerda para a direita; cor via --line. Item ativo (aria-current) fica sublinhado. */
+@utility link-line {
+  background: linear-gradient(
+      var(--line, currentColor),
+      var(--line, currentColor)
+    )
+    0 100% / 0 1px no-repeat;
+  transition:
+    background-size 0.6s var(--ease-editorial),
+    color 0.3s;
+  &:hover,
+  &:focus-visible,
+  &[aria-current] {
+    background-size: 100% 1px;
+  }
+}
+
+/*
+ * Véus dos slides do Hero: só integração e legibilidade, sobre áreas sem o rosto.
+ * Nicoly — celular: base da foto (tronco) funde no fundo via máscara (hero.tsx); desktop: bordas esquerda (12%) e superior (7%).
+ * Consultório — escurece o lado do texto e o topo (cabeçalho); a parede iluminada fica intacta.
+ */
+@utility veil-nicoly {
+  @media (width >= 64rem) {
+    background:
+      linear-gradient(to bottom, #e6d2bc 0%, rgba(230, 210, 188, 0) 7%),
+      linear-gradient(90deg, #e7d3be 0%, rgba(231, 211, 190, 0) 12%);
+  }
+}
+@utility veil-consultorio {
+  background:
+    linear-gradient(to bottom, rgba(24, 18, 14, 0.55) 0%, rgba(24, 18, 14, 0) 22%),
+    linear-gradient(to top, #1d1612 0%, rgba(29, 22, 18, 0) 30%);
+  @media (width >= 64rem) {
+    background:
+      linear-gradient(to bottom, rgba(24, 18, 14, 0.6) 0%, rgba(24, 18, 14, 0) 24%),
+      linear-gradient(
+        90deg,
+        rgba(24, 18, 14, 0.9) 0%,
+        rgba(24, 18, 14, 0.72) 30%,
+        rgba(24, 18, 14, 0.22) 50%,
+        rgba(24, 18, 14, 0) 60%
+      ),
+      linear-gradient(to top, rgba(24, 18, 14, 0.45) 0%, rgba(24, 18, 14, 0) 24%);
+  }
+}
+
+/* progresso do indicador ativo do slider do Hero (duração = transição + exibição) */
+@keyframes indicator-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/*
+ * Estado inicial das animações do Hero (GSAP revela em components/animations/hero-intro.tsx).
+ * Definido em CSS para não "piscar" antes da hidratação. O failsafe garante
+ * conteúdo visível caso o JavaScript não execute.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-photo] {
+    clip-path: inset(100% 0% 0% 0%);
+  }
+  [data-hero-line] > span {
+    transform: translateY(110%);
+  }
+  [data-hero-fade] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  [data-hero-photo],
+  [data-hero-line] > span,
+  [data-hero-fade] {
+    animation: hero-failsafe 0.01s 4s forwards;
+  }
+}
+
+/* GSAP assumiu: desliga o failsafe para não sobrescrever as animações do slider */
+[data-hero-ready] :is([data-hero-photo], [data-hero-line] > span, [data-hero-fade]) {
+  animation: none;
+}
+
+@keyframes hero-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0% 0% 0% 0%);
+  }
+}
