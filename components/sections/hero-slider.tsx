@@ -6,7 +6,7 @@ import Image, { type StaticImageData } from "next/image"
 import { gsap, useGSAP } from "@/lib/gsap"
 import { cn } from "@/lib/utils"
 
-/** Cores da ambientação de um slide (variáveis CSS aplicadas no <html>, usadas por Hero e cabeçalho). */
+/** Cores que acompanham o slide (variáveis CSS no <html>, usadas pelo cabeçalho e indicadores). */
 export type HeroTone = Record<`--${string}`, string>
 
 export type HeroSlide = {
@@ -23,6 +23,8 @@ export type HeroSlide = {
   veilClassName: string
   sizes: string
   tone: HeroTone
+  /** textos e botões exclusivos do slide */
+  content: React.ReactNode
 }
 
 const HOLD = 6 // segundos em exibição
@@ -31,20 +33,21 @@ const CYCLE = 8.6 // transição (~2.6s) + exibição — também usado na barra
 const REVEAL_MASK =
   "linear-gradient(to left, #000 calc(var(--reveal, 120%) - 18%), transparent var(--reveal, 120%))"
 
+const linesOf = (el: HTMLElement) =>
+  gsap.utils.toArray<HTMLElement>(el.querySelectorAll("[data-hero-line] > span"))
+const fadesOf = (el: HTMLElement) =>
+  gsap.utils.toArray<HTMLElement>(el.querySelectorAll("[data-hero-fade]"))
+
 /**
  * Slider de tela inteira do Hero: cada slide é uma composição própria (fundo,
- * fotografia, véu e paleta). Troca: textos saem, nova composição entra por máscara
- * de borda suave (crossfade na faixa degradê) com zoom discreto, a paleta da página
- * acompanha e os textos reentram em sequência. Fotos sem filtros; o zoom termina em 1.
+ * fotografia, véu, textos e botões). Troca: textos do slide atual saem, a nova
+ * composição entra por máscara de borda suave (crossfade direcional) com zoom
+ * discreto, as cores do cabeçalho acompanham e os textos do novo slide entram em
+ * sequência. O slide anterior fica oculto (visibility) ao fim da troca.
+ * Fotos sem filtros; o zoom termina em 1.
  * prefers-reduced-motion: sem autoplay; indicadores trocam sem animação.
  */
-export function HeroSlider({
-  slides,
-  children,
-}: {
-  slides: HeroSlide[]
-  children: React.ReactNode
-}) {
+export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const root = useRef<HTMLDivElement>(null)
   const goRef = useRef<(index: number) => void>(() => {})
   const [active, setActive] = useState(0)
@@ -57,8 +60,6 @@ export function HeroSlider({
       const inners = items.map(
         (el) => el.querySelector<HTMLElement>("[data-slide-inner]")!
       )
-      const lines = gsap.utils.toArray<HTMLElement>("[data-hero-line] > span")
-      const fades = gsap.utils.toArray<HTMLElement>("[data-hero-fade]")
       const n = items.length
       const state = {
         current: 0,
@@ -93,6 +94,8 @@ export function HeroSlider({
         if (state.reduced) {
           gsap.set(a, { autoAlpha: 0, zIndex: 0 })
           gsap.set(b, { autoAlpha: 1, zIndex: 2, "--reveal": "120%" })
+          gsap.set(linesOf(b), { yPercent: 0 })
+          gsap.set(fadesOf(b), { autoAlpha: 1, y: 0 })
           gsap.set(html, slides[next].tone)
           return
         }
@@ -110,17 +113,20 @@ export function HeroSlider({
               schedule(HOLD)
             },
           })
-          // 1. textos saem com discrição
+          // 1. textos do slide atual saem com discrição
           .to(
-            lines,
+            linesOf(a),
             { yPercent: -105, duration: 0.55, ease: "power2.in", stagger: 0.05 },
             0
           )
           .to(
-            fades,
+            fadesOf(a),
             { autoAlpha: 0, y: -10, duration: 0.45, ease: "power2.in", stagger: 0.03 },
             0
           )
+          // textos do novo slide começam ocultos
+          .set(linesOf(b), { yPercent: 110 }, 0)
+          .set(fadesOf(b), { autoAlpha: 0, y: 14 }, 0)
           // 2. nova composição entra (máscara de borda suave = crossfade direcional)
           .fromTo(
             b,
@@ -134,18 +140,16 @@ export function HeroSlider({
             { scale: 1.04, xPercent: -1.5, duration: 2, ease: "power2.inOut", overwrite: "auto" },
             0.2
           )
-          // 3. paleta da página (textos, botões, cabeçalho) acompanha a ambientação
+          // 3. cabeçalho e indicadores acompanham a ambientação
           .to(html, { ...slides[next].tone, duration: 1.2, ease: "power2.inOut" }, 0.5)
-          // 4. textos reentram em sequência
-          .fromTo(
-            lines,
-            { yPercent: 110 },
+          // 4. textos do novo slide entram em sequência
+          .to(
+            linesOf(b),
             { yPercent: 0, duration: 1.1, ease: "power3.out", stagger: 0.1 },
             1.3
           )
-          .fromTo(
-            fades,
-            { autoAlpha: 0, y: 14 },
+          .to(
+            fadesOf(b),
             { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.07 },
             1.25
           )
@@ -178,13 +182,17 @@ export function HeroSlider({
   )
 
   return (
-    <div ref={root} className="relative lg:min-h-svh">
+    <div ref={root} className="relative grid">
       {slides.map((slide, i) => (
         <div
           key={slide.label}
           data-slide
           aria-hidden={i !== active}
-          className={cn("absolute inset-0", i !== 0 && "invisible")}
+          // todos os slides no mesmo lugar da grade: a altura é a do maior, sem salto de layout
+          className={cn(
+            "relative col-start-1 row-start-1 lg:min-h-svh",
+            i !== 0 && "invisible"
+          )}
           style={{
             background: slide.background,
             maskImage: REVEAL_MASK,
@@ -201,6 +209,7 @@ export function HeroSlider({
                 alt={slide.alt}
                 fill
                 {...(i === 0 ? { preload: true } : { loading: "eager" as const })}
+                quality={90}
                 placeholder="blur"
                 sizes={slide.sizes}
                 className="object-cover"
@@ -209,10 +218,9 @@ export function HeroSlider({
             </div>
             <div aria-hidden className={cn("absolute inset-0", slide.veilClassName)} />
           </div>
+          <div className="relative z-10">{slide.content}</div>
         </div>
       ))}
-
-      <div className="relative z-10">{children}</div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
         <div className="mx-auto flex max-w-[1440px] px-5 pb-6 sm:px-10 lg:px-12 lg:pb-9 xl:px-16">

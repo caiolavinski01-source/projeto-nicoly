@@ -15,4 +15,17 @@ export const site = {
     { label: "Resultados", href: "#resultados" },
     { label: "Contato", href: "#contato" },
   ],
+  // Procedimentos identificados no perfil: Botox (posts), microagulhamento (hashtag em post),
+  // rejuvenescimento facial e corporal (bio) e Power Lipo (divulgado no perfil).
+  // Preenchimento e bioestimuladores ainda não confirmados — não incluir sem confirmação.
+  treatments: [
+    "Toxina botulínica",
+    "Microagulhamento",
+    "Rejuvenescimento facial",
+    "Rejuvenescimento corporal",
+    "Power Lipo",
+  ],
+  // Vídeo de apresentação: ainda não fornecido. Ao receber, salvar em public/videos/
+  // e preencher o caminho (ex.: "/videos/apresentacao-dra-nicoly.mp4").
+  presentationVideo: null as string | null,
 } as const
