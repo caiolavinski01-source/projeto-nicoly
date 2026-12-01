@@ -1,72 +1,56 @@
 import type { Metadata, Viewport } from "next"
-import { Cormorant_Garamond, Manrope } from "next/font/google"
+import { Instrument_Serif, Jost } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { site } from "@/lib/site"
-import { cn } from "@/lib/utils"
 
-const cormorant = Cormorant_Garamond({
+const instrument = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  variable: "--font-instrument",
   display: "swap",
 })
 
-const manrope = Manrope({
+const jost = Jost({
   subsets: ["latin"],
-  variable: "--font-manrope",
+  variable: "--font-jost",
   display: "swap",
 })
 
-const description = `${site.specialty} com a ${site.name}, ${site.role.toLowerCase()}. Atendimento em ${site.locations.join(" e ")}. Agende sua avaliação.`
+const title = `${site.name} — ${site.role} | ${site.locations.join(" e ")}`
+const description = `${site.specialty} com a ${site.name}, ${site.role.toLowerCase()}. Atendimento em ${site.locations.join(" e ")}. Agende sua consulta pelo WhatsApp.`
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
-  title: {
-    default: `${site.name} — ${site.role} | ${site.locations.join(" e ")}`,
-    template: `%s | ${site.name}`,
-  },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title,
   description,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "pt_BR",
     siteName: site.name,
-    title: `${site.name} — ${site.role}`,
+    title,
     description,
-    images: [
-      {
-        url: "/images/nicoly/hero/nicoly-hero.png",
-        width: 1084,
-        height: 1443,
-        alt: site.name,
-      },
-    ],
+    images: [{ url: site.portrait.src, width: site.portrait.width, height: site.portrait.height, alt: site.portrait.alt }],
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f8f5f0",
+  themeColor: "#261b14",
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+// Marca <html class="js"> antes da primeira pintura para a entrada do hero não piscar.
+// Sem JS ou com movimento reduzido, nada fica oculto; se o JS atrasar, o conteúdo aparece em 3,5 s.
+const bootScript = `(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js');setTimeout(function(){if(!d.classList.contains('intro-run'))d.classList.remove('js')},3500)})(document.documentElement)`
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="pt-BR"
-      suppressHydrationWarning
-      className={cn("antialiased", cormorant.variable, manrope.variable)}
-    >
-      <body className="font-sans">
-        {/* identidade é exclusivamente clara: tema fixo evita o atalho "d" do starter alternar para dark */}
-        <ThemeProvider forcedTheme="light">{children}</ThemeProvider>
-      </body>
+    <html lang="pt-BR" suppressHydrationWarning className={`${instrument.variable} ${jost.variable} antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
+      <body className="bg-ivory font-sans text-cocoa">{children}</body>
     </html>
   )
 }

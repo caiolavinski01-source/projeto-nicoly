@@ -17,6 +17,11 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
+        // ——— marca Dra. Nicoly: pílula com disco; hover/rolagem do texto em globals.css (.cta) ———
+        cta: "cta rounded-full bg-gold font-sans text-[0.72rem] font-medium tracking-[0.26em] text-cocoa-deep uppercase shadow-[0_18px_40px_-24px_rgb(20_12_8/0.65)] transition-transform duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] [--cta-disc-fg:var(--gold)] [--cta-disc:var(--cocoa-deep)] [--cta-fill:var(--ivory)] active:scale-[0.97]",
+        "cta-dark":
+          "cta rounded-full bg-cocoa font-sans text-[0.72rem] font-medium tracking-[0.26em] cta-dark text-ivory uppercase shadow-[0_18px_40px_-24px_rgb(20_12_8/0.65)] transition-[transform,color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] [--cta-disc-fg:var(--cocoa-deep)] [--cta-disc:var(--gold)] [--cta-fill:var(--gold)] hover:text-cocoa-deep active:scale-[0.97]",
+        pill: "rounded-full border-current/35 bg-transparent text-[0.64rem] font-medium tracking-[0.26em] text-current uppercase transition-[background-color,color,border-color,transform] duration-250 ease-out active:scale-[0.97] pointer-fine:hover:border-gold pointer-fine:hover:bg-gold pointer-fine:hover:text-cocoa-deep",
       },
       size: {
         default:
@@ -30,6 +35,9 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
+        cta: "h-15 justify-between gap-4 pr-2 pl-6 tracking-[0.2em] sm:gap-5.5 sm:pl-7.5 sm:tracking-[0.26em]",
+        pill: "h-11 gap-2.5 px-4.5",
+        "pill-icon": "size-11",
       },
     },
     defaultVariants: {

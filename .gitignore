@@ -43,3 +43,6 @@ next-env.d.ts
 
 # cache local de ferramenta de design
 /.impeccable/
+
+# capturas de verificação
+/.playwright-mcp/

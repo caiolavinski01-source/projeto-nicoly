@@ -1,33 +1,26 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
-/* Identidade Dra. Nicoly Campos — luxo discreto, tons claros e quentes */
+/* Dra. Nicoly Campos — v2. Editorial, tons naturais da fotografia, dourado só como acento. */
 :root {
   --ivory: #f8f5f0;
   --nude: #e9ded1;
-  --sand: #d9c7b5;
   --gold: #c5a477;
-  /* dourado aprofundado: única variação do dourado usada em texto (contraste AA em fundo claro) */
-  --gold-deep: #8a6a44;
   --cocoa: #44372f;
-  /* marrom acinzentado do menu: contraste ~7:1 sobre o off-white */
-  --taupe: #5c4b41;
+  /* derivados: dourado para texto em fundo claro (AA), texto secundário, fundos escuros
+     tirados das sombras quentes da fotografia (cabelo/blusa ≈ #2d1c0c) */
+  --gold-ink: #7f6039;
+  --stone: #6e5f55;
+  --cocoa-deep: #2f2621;
+  --umber: #261b14;
+  --hair: color-mix(in oklab, var(--cocoa) 16%, transparent);
+  --hair-light: color-mix(in oklab, var(--ivory) 16%, transparent);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* cores que acompanham o slide ativo do Hero (cabeçalho e indicadores) — valores do slide 1;
-     o slider anima a cada troca */
-  --hero-fg: #44372f;
-  --header-fg: #5c4b41;
-  --header-active: #44372f;
-  --cta-bg: #44372f;
-  --cta-fg: #f8f5f0;
-  --cta-hover: #8a6a44;
-
-  /* tokens shadcn mapeados para a marca */
+  /* tokens shadcn mapeados para a marca (Button, Sheet, Badge, Separator) */
   --radius: 0.25rem;
   --background: var(--ivory);
   --foreground: var(--cocoa);
-  --card: var(--ivory);
-  --card-foreground: var(--cocoa);
   --popover: var(--ivory);
   --popover-foreground: var(--cocoa);
   --primary: var(--cocoa);
@@ -35,31 +28,32 @@
   --secondary: var(--nude);
   --secondary-foreground: var(--cocoa);
   --muted: var(--nude);
-  --muted-foreground: #6f625a;
+  --muted-foreground: var(--stone);
   --accent: var(--nude);
   --accent-foreground: var(--cocoa);
   --destructive: #a1453a;
-  --border: color-mix(in oklab, var(--cocoa) 14%, transparent);
-  --input: color-mix(in oklab, var(--cocoa) 20%, transparent);
+  --border: var(--hair);
+  --input: var(--hair);
   --ring: var(--gold);
 }
 
 @theme inline {
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
 
   --color-ivory: var(--ivory);
   --color-nude: var(--nude);
-  --color-sand: var(--sand);
   --color-gold: var(--gold);
-  --color-gold-deep: var(--gold-deep);
+  --color-gold-ink: var(--gold-ink);
   --color-cocoa: var(--cocoa);
-  --color-taupe: var(--taupe);
+  --color-cocoa-deep: var(--cocoa-deep);
+  --color-umber: var(--umber);
+  --color-stone: var(--stone);
+  --color-hair: var(--hair);
+  --color-hair-light: var(--hair-light);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -78,121 +72,371 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
   html {
-    scroll-behavior: smooth;
-  }
-  body {
-    @apply bg-background text-foreground;
+    background: var(--ivory);
+    color: var(--cocoa);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--nude);
-    color: var(--cocoa);
+    background: var(--gold);
+    color: var(--cocoa-deep);
   }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
+  :focus-visible {
+    outline: 1.5px solid var(--gold-ink);
+    outline-offset: 4px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--gold);
+  }
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* utilitários (aceitam variantes, ex.: lg:wrap) */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1360px;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+@utility gutter {
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+/* foto funde-se ao fundo: bordas esvanecem no tom das sombras da própria foto */
+@utility hero-fade-x {
+  mask-image: linear-gradient(to right, transparent 0%, #000 26%), linear-gradient(to top, transparent 0%, #000 16%);
+  mask-composite: intersect;
+}
+@utility hero-fade-y {
+  mask-image: linear-gradient(to top, transparent 0%, #000 30%);
+}
+
+@layer components {
+  .label {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+  }
+
+  /* máscaras para reveal tipográfico: linha inteira e palavra a palavra */
+  .line-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .line-mask > * {
+    display: block;
+  }
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    /* folga para itálicos e descendentes não serem cortados pela máscara */
+    padding: 0 0.08em 0.2em;
+    margin: 0 -0.08em -0.2em;
+  }
+  .word-mask > * {
+    display: inline-block;
+  }
+
+  /* ——— CTA (variante "cta" do Button shadcn) ———
+     pílula com disco à direita; no hover o disco "transborda" e preenche o botão,
+     o texto rola para cima e o ícone gira levemente. */
+  .cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .cta::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: 0.5rem;
+    top: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-top: -1.375rem;
+    border-radius: 50%;
+    background: var(--cta-fill);
+    transform: scale(0.9);
+    opacity: 0;
+    transition:
+      transform 450ms var(--ease-out),
+      opacity 200ms ease;
+  }
+  .cta-roll {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    height: 1.25em;
+    line-height: 1.25em;
+  }
+  .cta-roll > span {
+    display: block;
+    transition: transform 450ms var(--ease-out);
+  }
+  .cta-roll > span + span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translateY(105%);
+  }
+  .cta-disc {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--cta-disc);
+    color: var(--cta-disc-fg);
+    transition:
+      transform 450ms var(--ease-out),
+      background-color 300ms ease,
+      color 300ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cta:hover::before {
+      transform: scale(14);
+      opacity: 1;
+    }
+    .cta:hover .cta-roll > span:first-child {
+      transform: translateY(-105%);
+    }
+    .cta:hover .cta-roll > span + span {
+      transform: translateY(0);
+    }
+    .cta:hover .cta-disc {
+      transform: rotate(-14deg) scale(1.05);
+    }
+    .cta-dark:hover .cta-disc {
+      background: var(--cocoa-deep);
+      color: var(--gold);
     }
   }
-}
 
-/* sublinhado editorial que se desenha da esquerda para a direita; cor via --line. Item ativo (aria-current) fica sublinhado. */
-@utility link-line {
-  background: linear-gradient(
-      var(--line, currentColor),
-      var(--line, currentColor)
-    )
-    0 100% / 0 1px no-repeat;
-  transition:
-    background-size 0.6s var(--ease-editorial),
-    color 0.3s;
-  &:hover,
-  &:focus-visible,
-  &[aria-current] {
-    background-size: 100% 1px;
+  /* link com sublinhado que se desenha */
+  .link-line {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
   }
-}
-
-/*
- * Véus dos slides do Hero: só integração e legibilidade, sobre áreas sem o rosto.
- * Nicoly — celular: base da foto (tronco) funde no fundo via máscara (hero.tsx); desktop: bordas esquerda (12%) e superior (7%).
- * Consultório — escurece o lado do texto e o topo (cabeçalho); a parede iluminada fica intacta.
- */
-@utility veil-nicoly {
-  @media (width >= 64rem) {
-    background:
-      linear-gradient(to bottom, #e6d2bc 0%, rgba(230, 210, 188, 0) 7%),
-      linear-gradient(90deg, #e7d3be 0%, rgba(231, 211, 190, 0) 12%);
-  }
-}
-@utility veil-consultorio {
-  background:
-    linear-gradient(to bottom, #1d1612 0%, rgba(29, 22, 18, 0) 10%),
-    linear-gradient(to top, #1d1612 0%, rgba(29, 22, 18, 0) 30%);
-  @media (width >= 64rem) {
-    /* a foto começa abaixo do cabeçalho: o topo funde no fundo do slide */
-    background:
-      linear-gradient(to bottom, #1d1612 0%, rgba(29, 22, 18, 0) 14%),
-      linear-gradient(
-        90deg,
-        rgba(24, 18, 14, 0.9) 0%,
-        rgba(24, 18, 14, 0.72) 30%,
-        rgba(24, 18, 14, 0.22) 50%,
-        rgba(24, 18, 14, 0) 60%
-      ),
-      linear-gradient(to top, rgba(24, 18, 14, 0.45) 0%, rgba(24, 18, 14, 0) 24%);
-  }
-}
-
-/* progresso do indicador ativo do slider do Hero (duração = transição + exibição) */
-@keyframes indicator-fill {
-  from {
+  .link-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.55rem;
+    height: 1px;
+    background: currentColor;
     transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 400ms var(--ease-out);
   }
-  to {
-    transform: scaleX(1);
+  .link-line svg {
+    transition: transform 300ms var(--ease-out);
   }
-}
+  @media (hover: hover) and (pointer: fine) {
+    .link-line:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    .link-line:hover svg {
+      transform: translateX(4px);
+    }
+  }
 
-/*
- * Estado inicial das animações do Hero (GSAP revela em components/animations/hero-intro.tsx).
- * Definido em CSS para não "piscar" antes da hidratação. O failsafe garante
- * conteúdo visível caso o JavaScript não execute.
- */
-@media (prefers-reduced-motion: no-preference) {
-  [data-hero-photo] {
-    clip-path: inset(100% 0% 0% 0%);
+  /* cabeçalho: claro sobre o hero escuro; sólido e escuro sobre as seções claras */
+  .site-header {
+    color: var(--ivory);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 400ms ease,
+      color 400ms ease,
+      border-color 400ms ease,
+      transform 500ms var(--ease-out);
   }
-  [data-hero-line] > span {
-    transform: translateY(110%);
+  .site-header.is-solid {
+    color: var(--cocoa);
+    background: color-mix(in oklab, var(--ivory) 90%, transparent);
+    backdrop-filter: blur(14px);
+    border-color: var(--hair);
   }
-  [data-hero-fade] {
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  /* ——— WhatsApp flutuante ——— */
+  .wa-float {
+    position: fixed;
+    z-index: 50;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    height: 3.75rem;
+    padding: 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--umber) 90%, transparent);
+    backdrop-filter: blur(12px);
+    border: 1px solid color-mix(in oklab, var(--gold) 55%, transparent);
+    color: var(--ivory);
+    box-shadow: 0 22px 44px -20px rgb(20 12 8 / 0.7);
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+  }
+  .wa-float:active {
+    transform: scale(0.97);
+  }
+  html.js .wa-float:not(.is-on) {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(0.75rem) scale(0.96);
+    pointer-events: none;
   }
-  [data-hero-photo],
-  [data-hero-line] > span,
-  [data-hero-fade] {
-    animation: hero-failsafe 0.01s 4s forwards;
+  .wa-disc {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--umber);
+    transition: transform 450ms var(--ease-out);
+  }
+  .wa-disc::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    animation: wa-halo 4.8s var(--ease-out) 1.2s 4; /* quatro pulsos discretos e para */
+    pointer-events: none;
+  }
+  @keyframes wa-halo {
+    0% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    45%,
+    100% {
+      transform: scale(1.75);
+      opacity: 0;
+    }
+  }
+  .wa-label {
+    display: grid;
+    grid-template-columns: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-columns 450ms var(--ease-out),
+      opacity 250ms ease,
+      margin 450ms var(--ease-out);
+  }
+  .wa-label > span {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wa-float:hover .wa-label,
+    .wa-float:focus-visible .wa-label {
+      grid-template-columns: 1fr;
+      opacity: 1;
+      margin: 0 0.9rem 0 1rem;
+    }
+    .wa-float:hover .wa-disc {
+      transform: rotate(-14deg);
+    }
+  }
+
+  /* linha de tratamento */
+  .t-row {
+    position: relative;
+    isolation: isolate;
+  }
+  .t-row::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--nude);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 450ms var(--ease-out);
+  }
+  .t-arrow {
+    color: var(--cocoa);
+    border-color: color-mix(in oklab, var(--cocoa) 25%, transparent);
+  }
+  .t-name,
+  .t-arrow {
+    transition:
+      transform 450ms var(--ease-out),
+      background-color 250ms ease,
+      color 250ms ease,
+      border-color 250ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-row:hover::before {
+      transform: scaleY(1);
+    }
+    .t-row:hover .t-name {
+      transform: translateX(1rem);
+      font-style: italic;
+    }
+    .t-row:hover .t-arrow {
+      background: var(--cocoa);
+      border-color: var(--cocoa);
+      color: var(--gold);
+      transform: rotate(-45deg);
+    }
+  }
+
+}
+
+/* indicador de rolagem do hero: fio dourado desce em loop lento */
+.scroll-cue {
+  animation: scroll-cue 2.8s var(--ease-in-out) infinite;
+}
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  70%,
+  100% {
+    transform: translateY(200%);
   }
 }
 
-/* GSAP assumiu: desliga o failsafe para não sobrescrever as animações do slider */
-[data-hero-ready] :is([data-hero-photo], [data-hero-line] > span, [data-hero-fade]) {
-  animation: none;
+/* estados iniciais da entrada do hero — só quando o JS vai animar (classe posta no <head>) */
+html.js [data-intro] {
+  visibility: hidden;
 }
 
-@keyframes hero-failsafe {
-  to {
-    opacity: 1;
-    transform: none;
-    clip-path: inset(0% 0% 0% 0%);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
