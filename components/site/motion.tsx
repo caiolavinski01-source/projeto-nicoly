@@ -16,17 +16,17 @@ export function Motion() {
 
     // ——— estados de interface (sempre ativos) ———
     // liga uma classe ao passar do ponto e desliga só ao voltar acima dele (vale até o fim da página)
-    const flag = (selector: string, className: string, start: string) => {
+    const flag = (selector: string, className: string, trigger: string, start: string) => {
       const el = document.querySelector(selector)
       ScrollTrigger.create({
-        trigger: "[data-manifesto]",
+        trigger,
         start,
         onEnter: () => el?.classList.add(className),
         onLeaveBack: () => el?.classList.remove(className),
       })
     }
-    flag("[data-header]", "is-solid", "top 72px")
-    flag("[data-float]", "is-on", "top 55%")
+    flag("[data-header]", "is-solid", "[data-cover]", "top 72px") // seções claras a partir do Sobre mim
+    flag("[data-float]", "is-on", "[data-manifesto]", "top 55%")
     // esconde o cabeçalho ao descer e o devolve ao subir (só depois do hero)
     ScrollTrigger.create({
       start: 0,
@@ -48,6 +48,13 @@ export function Motion() {
           .fromTo(h + "[data-hero-photo]", { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.8, ease: "expo.inOut" }, 0)
           .fromTo(h + "[data-hero-photo] img", { scale: 1.14 }, { scale: 1, duration: 2.6 }, 0.1)
           .fromTo(h + "[data-glow]", { opacity: 0 }, { opacity: 1, duration: 2.2, ease: "power2.out" }, 0.4)
+          // símbolo NC: surge no sentido do traço (esquerda → direita) e assenta
+          .fromTo(
+            "[data-logo] img",
+            { clipPath: "inset(0% 100% 0% 0%)", autoAlpha: 0, y: 6 },
+            { clipPath: "inset(0% 0% 0% 0%)", autoAlpha: 1, y: 0, duration: 2, ease: "power3.inOut" },
+            0.5
+          )
           // nome em onda: passos que encurtam
           .fromTo(h + "[data-line]", { yPercent: 110 }, { yPercent: 0, duration: 1.5, stagger: { each: 0.13, ease: "power1.in" } }, 0.9)
           .fromTo(h + "[data-rule]", { scaleX: 0 }, { scaleX: 1, transformOrigin: "left center", duration: 1.2 }, 1.0)
@@ -55,8 +62,8 @@ export function Motion() {
         gsap.set("[data-intro]", { visibility: "visible" })
       }
 
-      // 2 · Saída do hero: a Apresentação sobe por cima; a foto aproxima e escurece
-      const cover = { trigger: "[data-manifesto]", start: "top bottom", end: "top top", scrub: true }
+      // 2 · Saída do hero: a segunda dobra (data-cover) sobe por cima; a foto aproxima e escurece
+      const cover = { trigger: "[data-cover]", start: "top bottom", end: "top top", scrub: true }
       gsap.to("[data-parallax-inner]", { scale: 1.08, yPercent: 4, ease: "none", scrollTrigger: cover })
       gsap.to("[data-hero-content]", { yPercent: -18, ease: "none", scrollTrigger: cover })
       gsap.to("[data-hero-veil]", { opacity: 0.65, ease: "none", scrollTrigger: cover })

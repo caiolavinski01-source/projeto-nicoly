@@ -4,7 +4,9 @@ import { SiteHeader } from "@/components/site/header"
 import { Hero } from "@/components/site/hero"
 import { Manifesto } from "@/components/site/manifesto"
 import { Motion } from "@/components/site/motion"
-import { Clinic, Results, Testimonials } from "@/components/site/optional-sections"
+import { Clinic, Testimonials } from "@/components/site/optional-sections"
+import { Location } from "@/components/site/location"
+import { Results } from "@/components/site/results"
 import { TreatmentBand, Treatments } from "@/components/site/treatments"
 import { site } from "@/lib/site"
 
@@ -26,15 +28,16 @@ export default function Page() {
       </a>
       <SiteHeader />
       <main id="conteudo">
-        {/* o hero fica fixo (sticky) e a Apresentação desliza por cima dele */}
+        {/* o hero fica fixo (sticky) e o Sobre mim (segunda dobra) desliza por cima dele */}
         <div className="relative">
           <Hero />
-          <Manifesto />
+          <About />
         </div>
-        <About />
+        <Results />
+        <Location />
+        <Manifesto />
         <TreatmentBand />
         <Treatments />
-        <Results />
         <Clinic />
         <Testimonials />
         <Closing />

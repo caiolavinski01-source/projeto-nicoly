@@ -21,6 +21,15 @@ export function ArrowIcon({ className = "size-4" }: { className?: string }) {
   )
 }
 
+/** Máscara de bordas em eixos separados (aninhadas, sem mask-composite); largura em --edge. */
+export function Edges({ x, y, children }: { x: boolean; y: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`absolute inset-0 ${x ? "edge-x" : ""}`}>
+      <div className={`absolute inset-0 ${y ? "edge-y" : ""}`}>{children}</div>
+    </div>
+  )
+}
+
 export const external = { target: "_blank", rel: "noopener noreferrer" } as const
 
 /** CTA de conversão: sempre "AGENDAR CONSULTA" → WhatsApp oficial. Button shadcn (variante cta) como link. */
@@ -82,9 +91,9 @@ export function Words({ text, className }: { text: string; className?: string })
   )
 }
 
-export function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
+export function Eyebrow({ children, dark = false, className }: { children: React.ReactNode; dark?: boolean; className?: string }) {
   return (
-    <p data-fade className={`label flex items-center gap-4 ${dark ? "text-gold" : "text-gold-ink"}`}>
+    <p data-fade className={`label flex items-center gap-4 ${className ?? (dark ? "text-gold" : "text-gold-ink")}`}>
       <span data-rule aria-hidden="true" className="h-px w-10 bg-current" />
       {children}
     </p>

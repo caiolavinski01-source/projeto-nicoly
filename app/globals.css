@@ -12,6 +12,11 @@
   --stone: #6e5f55;
   --cocoa-deep: #2f2621;
   --umber: #261b14;
+  /* "Sobre mim": champagne entre o hero escuro e o nude do manifesto; bronze = dourado legível nele (AA) */
+  --champagne: #dccab2;
+  /* Resultados: mesmo creme do fundo das fotografias de rosto (mediana das bordas ≈ #e9dfd5) */
+  --sand: #e9dfd5;
+  --bronze: #6a4e2b;
   --hair: color-mix(in oklab, var(--cocoa) 16%, transparent);
   --hair-light: color-mix(in oklab, var(--ivory) 16%, transparent);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -48,6 +53,9 @@
   --color-cocoa: var(--cocoa);
   --color-cocoa-deep: var(--cocoa-deep);
   --color-umber: var(--umber);
+  --color-champagne: var(--champagne);
+  --color-sand: var(--sand);
+  --color-bronze: var(--bronze);
   --color-stone: var(--stone);
   --color-hair: var(--hair);
   --color-hair-light: var(--hair-light);
@@ -109,13 +117,41 @@
   padding-inline: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-/* foto funde-se ao fundo: bordas esvanecem no tom das sombras da própria foto */
+/* foto funde-se ao fundo: bordas esvanecem no tom das sombras da própria foto.
+   Um eixo por elemento (máscaras aninhadas), sem mask-composite: onde ele não é suportado as camadas
+   se somavam, o degradê lateral sumia e a borda esquerda da foto aparecia como uma linha vertical. */
 @utility hero-fade-x {
-  mask-image: linear-gradient(to right, transparent 0%, #000 26%), linear-gradient(to top, transparent 0%, #000 16%);
-  mask-composite: intersect;
+  mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.1) 9%, rgb(0 0 0 / 0.38) 18%, rgb(0 0 0 / 0.72) 28%, rgb(0 0 0 / 0.93) 36%, #000 42%);
 }
 @utility hero-fade-y {
-  mask-image: linear-gradient(to top, transparent 0%, #000 30%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 70%, transparent 100%);
+}
+/* espelho do hero-fade-x: a foto se dissolve pela direita (seção Sobre mim).
+   --fade = largura do degradê; cada foto define a sua (a 04 tem o rosto colado na borda direita). */
+@utility fade-right {
+  mask-image: linear-gradient(
+    to left,
+    transparent 0%,
+    rgb(0 0 0 / 0.1) calc(var(--fade, 42%) * 0.21),
+    rgb(0 0 0 / 0.38) calc(var(--fade, 42%) * 0.43),
+    rgb(0 0 0 / 0.72) calc(var(--fade, 42%) * 0.67),
+    rgb(0 0 0 / 0.93) calc(var(--fade, 42%) * 0.86),
+    #000 var(--fade, 42%)
+  );
+}
+/* Resultados: o entorno das fotos dissolve no fundo da seção; --edge = largura (por formato) */
+@utility edge-x {
+  mask-image: linear-gradient(to right, transparent, #000 var(--edge, 4%), #000 calc(100% - var(--edge, 4%)), transparent);
+}
+@utility edge-y {
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--edge, 4%), #000 calc(100% - var(--edge, 4%)), transparent);
+}
+/* só a base dissolve (Sobre mim): o topo fica intacto para não cobrir cabeça e rosto */
+@utility fade-bottom {
+  mask-image: linear-gradient(to bottom, #000 var(--fade-b, 72%), transparent 100%);
+}
+@utility hero-fade-y-lg {
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 4%, #000 84%, transparent 100%);
 }
 
 @layer components {
@@ -282,6 +318,21 @@
   .site-header.is-hidden {
     transform: translateY(-100%);
   }
+  /* sobre o hero: véu escuro atrás do menu para os itens não se perderem na foto */
+  .site-header:not(.is-solid) {
+    /* curva suave (sem quebra no fim do degradê, que aparecia como linha sobre a foto) */
+    background-image: linear-gradient(
+      to bottom,
+      rgb(26 18 13 / 0.55) 0%,
+      rgb(26 18 13 / 0.4) 30%,
+      rgb(26 18 13 / 0.2) 58%,
+      rgb(26 18 13 / 0.07) 82%,
+      rgb(26 18 13 / 0) 100%
+    );
+    /* sem isso o degradê se repete na borda inferior de 1px e desenha uma linha */
+    background-origin: border-box;
+    background-repeat: no-repeat;
+  }
 
   /* ——— WhatsApp flutuante ——— */
   .wa-float {
@@ -410,6 +461,207 @@
     }
   }
 
+}
+
+/* itens do cabeçalho — fora de @layer para vencer as utilidades da variante "pill" do Button */
+.nav-item {
+  font-weight: 600;
+}
+.site-header:not(.is-solid) .nav-item {
+  text-shadow: 0 1px 12px rgb(20 12 8 / 0.55);
+}
+.header-cta {
+  border-color: color-mix(in oklab, var(--gold) 75%, transparent);
+  background-color: color-mix(in oklab, var(--umber) 40%, transparent);
+  backdrop-filter: blur(8px);
+  font-weight: 600;
+}
+.site-header.is-solid .header-cta {
+  border-color: color-mix(in oklab, var(--gold-ink) 55%, transparent);
+  background-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .header-cta:hover,
+  .site-header.is-solid .header-cta:hover {
+    border-color: var(--gold);
+    background-color: var(--gold);
+    color: var(--cocoa-deep);
+  }
+}
+
+/* Sobre mim: troca de foto com máscara diagonal de borda suave (--wipe animado pelo GSAP) */
+.about-wipe {
+  mask-image: linear-gradient(105deg, #000 calc(var(--wipe, 0%) - 35%), transparent var(--wipe, 0%));
+}
+/* Resultados: etiquetas e alça da comparação antes/depois */
+.compare-tag {
+  position: absolute;
+  top: 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ivory) 88%, transparent);
+  backdrop-filter: blur(6px);
+  padding: 0.4rem 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cocoa-deep);
+  pointer-events: none;
+}
+.compare-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--ivory) 90%, transparent);
+  background: color-mix(in oklab, var(--cocoa-deep) 35%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ivory);
+  transform: translate(-50%, -50%);
+  transition: transform 300ms var(--ease-out), background-color 300ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-compare]:hover .compare-handle {
+    transform: translate(-50%, -50%) scale(1.08);
+    background: color-mix(in oklab, var(--bronze) 75%, transparent);
+  }
+}
+
+/* Localização: mapa Leaflet nos tons da marca. O filtro age só no plano das ruas (traçado e posição intactos).
+   Seletores com .location-map.leaflet-container: o CSS do Leaflet carrega depois e venceria em empate. */
+.location-map.leaflet-container {
+  background: var(--sand);
+  font-family: var(--font-sans);
+}
+.location-map.leaflet-container .leaflet-tile-pane {
+  filter: grayscale(1) sepia(0.32) saturate(0.85) brightness(1.04) contrast(0.9);
+}
+.location-map.leaflet-container .leaflet-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  border: 0;
+  box-shadow: none;
+}
+.location-map.leaflet-container .leaflet-bar a,
+.location-map.leaflet-container .leaflet-bar a:first-child,
+.location-map.leaflet-container .leaflet-bar a:last-child {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in oklab, var(--cocoa) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ivory) 92%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--cocoa-deep);
+  font: 300 1.15rem/2.4rem var(--font-sans);
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .location-map.leaflet-container .leaflet-bar a:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--cocoa-deep);
+  }
+}
+.location-map.leaflet-container .leaflet-control-zoom {
+  margin: 0 1rem 1.25rem 0;
+}
+.location-map.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in oklab, var(--ivory) 75%, transparent);
+  color: var(--stone);
+  font-size: 0.6rem;
+}
+.location-map.leaflet-container .leaflet-control-attribution a {
+  color: var(--bronze);
+}
+/* marcador: disco marfim com o símbolo NC original, ponta dourada e pulso lento */
+.leaflet-marker-icon.nc-pin {
+  background: none;
+  border: 0;
+}
+.nc-pin__head {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid var(--gold);
+  border-radius: 999px;
+  background: var(--ivory);
+  box-shadow: 0 10px 24px -10px rgb(38 27 20 / 0.55);
+  animation: nc-pin-drop 900ms var(--ease-out) both;
+}
+.nc-pin__head::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--ivory);
+  border-right: 1.5px solid var(--gold);
+  border-bottom: 1.5px solid var(--gold);
+  transform: translateX(-50%) rotate(45deg);
+}
+.location-map.leaflet-container .nc-pin .nc-pin__head img {
+  width: 30px;
+  height: auto;
+}
+.nc-pin__pulse {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--gold) 55%, transparent);
+  transform: scaleY(0.45);
+  animation: nc-pin-pulse 2.6s ease-out infinite;
+}
+@keyframes nc-pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+@keyframes nc-pin-pulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.6, 0.27);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3, 1.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-pin__head,
+  .nc-pin__pulse {
+    animation: none;
+  }
+}
+.leaflet-tooltip.nc-tip {
+  border: 0;
+  border-radius: 999px;
+  background: var(--cocoa-deep);
+  color: var(--ivory);
+  padding: 0.45rem 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px -12px rgb(38 27 20 / 0.6);
+}
+.leaflet-tooltip.nc-tip::before {
+  display: none;
 }
 
 /* indicador de rolagem do hero: fio dourado desce em loop lento */

@@ -1,55 +1,91 @@
-import Image from "next/image"
-
 import { site } from "@/lib/site"
-import { Eyebrow, ExternalLink, Lines } from "./ui"
+import { AboutGallery } from "./about-gallery"
+import { Eyebrow, Lines } from "./ui"
 
+/*
+ * Segunda dobra — "Sobre mim". Desliza por cima da Hero (fixa) e é ela que conduz a saída da Hero (data-cover).
+ * Desktop: fotografia grande à esquerda (46vw, altura total) que se dissolve no chocolate; texto curto à direita.
+ * Celular: título → fotografia → controles → texto. Reveals (data-line/data-fade/data-rule/data-media) e
+ * parallax (data-drift) vêm da camada única de movimento (motion.tsx); o carrossel é o AboutGallery.
+ * Só informação confirmada no perfil: nada de formação, certificações ou tempo de carreira.
+ */
 export function About() {
-  // até chegar uma segunda fotografia (site.aboutPhoto), usa um recorte mais fechado do retrato
-  const photo = site.aboutPhoto ?? site.portrait
-  const facts: [string, React.ReactNode][] = [
-    ["Atendimento", site.locations.map((l) => <span key={l} className="block">{l}</span>)],
-    [
-      "Instagram",
-      <ExternalLink key="ig" href={site.instagram} className="link-line -my-3">
-        {site.instagramHandle}
-      </ExternalLink>,
-    ],
-    ...(site.registry ? ([["Registro", site.registry]] as [string, string][]) : []),
-  ]
-
   return (
-    <section id="sobre" data-section aria-labelledby="sobre-title" className="relative z-10 bg-ivory">
-      <div className="wrap grid min-h-svh items-center gap-14 py-24 lg:grid-cols-12 lg:gap-8 lg:py-28">
-        <div className="relative order-last mr-4 lg:order-none lg:col-span-5 lg:mr-0">
-          <span data-frame aria-hidden="true" className="absolute top-4 -right-4 -bottom-4 left-4 border border-gold/70 lg:top-6 lg:-right-6 lg:-bottom-6 lg:left-6" />
-          <div data-media className="relative aspect-[4/5] overflow-hidden bg-nude">
-            <div data-drift className="absolute inset-x-0 -top-[8%] -bottom-[8%]">
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                fill
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                className={site.aboutPhoto ? "object-cover" : "scale-[1.22] object-cover object-[52%_34%]"}
-              />
-            </div>
-          </div>
-        </div>
+    <section
+      id="sobre"
+      data-section
+      data-cover
+      aria-labelledby="sobre-title"
+      className="relative z-10 overflow-hidden bg-champagne text-cocoa-deep"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(28%_48%_at_76%_44%,rgb(248_245_240/0.45),transparent_72%),linear-gradient(to_bottom,rgb(68_55_47/0.06),transparent_40%)]"
+      />
 
-        <div className="lg:col-span-6 lg:col-start-7">
-          <Eyebrow>Sobre</Eyebrow>
-          <h2 id="sobre-title" className="display mt-8 text-[clamp(2.6rem,5vw,5rem)] leading-[0.98]">
-            <Lines lines={["Biomédica esteta,", <em key="e">dedicada ao</em>, "rejuvenescimento."]} />
-          </h2>
-          <dl className="mt-12 grid grid-cols-2 gap-x-8 lg:mt-16">
-            {facts.map(([term, value]) => (
-              <div key={term} data-fade className="border-t border-hair pt-5">
-                <dt className="label text-[0.6rem] text-gold-ink">{term}</dt>
-                <dd className="mt-3 text-[0.98rem] text-cocoa">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
+      <AboutGallery
+        photos={site.aboutPhotos}
+        intro={
+          <>
+            <Eyebrow className="text-bronze">Sobre mim</Eyebrow>
+            <h2
+              id="sobre-title"
+              className="display mt-6 text-[clamp(3rem,12vw,4.25rem)] leading-[0.95] lg:mt-8 lg:text-[clamp(3.75rem,5.6vw,6.25rem)]"
+            >
+              <Lines
+                lines={[
+                  "Prazer,",
+                  <span key="n">
+                    sou a <em className="text-bronze">Nicoly.</em>
+                  </span>,
+                ]}
+              />
+            </h2>
+          </>
+        }
+        body={
+          <>
+            <p
+              data-fade
+              className="display max-w-[20ch] text-[clamp(1.5rem,5.6vw,1.9rem)] leading-[1.15] text-cocoa italic lg:text-[clamp(1.6rem,2vw,2.1rem)]"
+            >
+              Beleza com naturalidade. Cuidado em cada detalhe.
+            </p>
+            <p
+              data-fade
+              className="mt-5 max-w-[42ch] text-[0.98rem] leading-relaxed font-light text-cocoa/85 lg:mt-6"
+            >
+              {site.role}, dedicada ao rejuvenescimento facial e corporal,
+              valorizando a individualidade e a beleza natural de cada pessoa.
+            </p>
+            <p
+              data-fade
+              className="label mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.62rem] text-bronze lg:mt-10"
+            >
+              {site.locations.map((place, i) => (
+                <span key={place} className="flex items-center gap-3">
+                  {i > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="size-1 rounded-full bg-gold"
+                    />
+                  )}
+                  {place}
+                </span>
+              ))}
+              {site.registry && (
+                <span className="flex items-center gap-3 text-stone">
+                  <span
+                    aria-hidden="true"
+                    className="size-1 rounded-full bg-gold"
+                  />
+                  {site.registry}
+                </span>
+              )}
+            </p>
+          </>
+        }
+      />
     </section>
   )
 }
