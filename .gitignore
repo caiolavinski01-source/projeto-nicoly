@@ -38,9 +38,6 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# fotos de antes/depois de pacientes: fora do repositório até a autorização de divulgação ser confirmada
-/public/images/resultados/
-
 # cache local de ferramenta de design
 /.impeccable/
 
