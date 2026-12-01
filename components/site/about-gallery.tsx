@@ -14,8 +14,9 @@ type AboutPhoto = {
   fade?: string
 }
 
-const INTERVAL = 6.5 // segundos em cada foto
+const HOLD = 2 // segundos com a foto parada, depois da troca terminar
 const WIPE = 1.7 // duração da troca
+const ZOOM = 9.2 // duração do zoom lento (ritmo próprio; é interrompido na troca)
 const fadeOf = (p: AboutPhoto) => p.fade ?? "16%" // largura do degradê lateral (desktop): só a borda, nunca sobre as pessoas
 
 /**
@@ -70,7 +71,7 @@ export function AboutGallery({
           { scale: 1 },
           {
             scale: 1.06,
-            duration: INTERVAL + WIPE + 1,
+            duration: ZOOM,
             ease: "none",
             paused: hold(),
           }
@@ -78,7 +79,7 @@ export function AboutGallery({
       }
 
       // fios de progresso: anteriores cheios, atual enchendo, seguintes vazios
-      const run = (i: number) => {
+      const run = (i: number, delay: number) => {
         timer?.kill()
         bars.forEach((bar, j) => gsap.set(bar, { scaleX: j < i ? 1 : 0 }))
         timer = gsap.fromTo(
@@ -86,7 +87,7 @@ export function AboutGallery({
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: INTERVAL,
+            duration: delay,
             ease: "none",
             paused: hold(),
             onComplete: () => go((i + 1) % n),
@@ -100,7 +101,7 @@ export function AboutGallery({
         const next = slides[to]
         current = to
         setActive(to)
-        run(to)
+        run(to, WIPE + HOLD) // conta desde o início da troca
         gsap.to(stage, {
           "--fade": fadeOf(photos[to]),
           duration: reduced ? 0.6 : WIPE,
@@ -149,7 +150,7 @@ export function AboutGallery({
 
       gsap.set(slides.slice(1), { autoAlpha: 0 })
       breathe(0)
-      run(0)
+      run(0, HOLD)
 
       const st = ScrollTrigger.create({
         trigger: el,

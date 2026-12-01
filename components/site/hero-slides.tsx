@@ -5,8 +5,10 @@ import { useRef, useState, type ReactNode } from "react"
 import { gsap, useGSAP } from "@/lib/gsap"
 import { cn } from "@/lib/utils"
 
-const INTERVAL = 7 // segundos em cada slide
-const FIRST = 9 // o primeiro espera a entrada do hero terminar
+const HOLD = 2 // segundos com o slide parado, depois da troca terminar
+const SWAP = 1.5 // duração da troca (cortina)
+const INTERVAL = SWAP + HOLD // o tempo conta desde o início da troca
+const FIRST = 2.7 + HOLD // o primeiro espera a entrada do hero (~2,7 s) terminar
 
 /**
  * Carrossel da primeira dobra. Cada slide ocupa a seção inteira (absolute inset-0);
@@ -84,7 +86,7 @@ export function HeroSlides({
         }
         gsap
           .timeline({
-            defaults: { duration: 1.5, ease: "expo.inOut" },
+            defaults: { duration: SWAP, ease: "expo.inOut" },
             onComplete: done,
           })
           .fromTo(
